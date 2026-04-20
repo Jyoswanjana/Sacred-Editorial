@@ -5,14 +5,12 @@ import { gitaChapters, Chapter, Verse } from '../data/gitaData';
 import { ArrowLeft, BookOpen, Search, X, Star } from 'lucide-react-native';
 import { translations } from '../data/translations';
 import SlokaDetailScreen from './SlokaDetailScreen';
-
 const ChaptersScreen = () => {
   const { isDarkMode, fontSizeMultiplier, language, memorizedVerses } = useTheme();
   const fm = fontSizeMultiplier || 1;
   const t = translations[language].chapters;
   const h = translations[language].headers;
   const styles = getStyles(isDarkMode, fm);
-
   const [selectedChapter, setSelectedChapter] = useState<Chapter | null>(null);
   const [selectedVerse, setSelectedVerse] = useState<Verse | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -21,33 +19,33 @@ const ChaptersScreen = () => {
     if (!searchQuery) {
       return gitaChapters.map(c => ({ type: 'chapter', data: c }));
     }
-    
+
     const q = searchQuery.toLowerCase();
     const results: any[] = [];
-    
+
     gitaChapters.forEach(c => {
-      const chapterMatch = 
-        c.name.toLowerCase().includes(q) || 
-        c.meaning.toLowerCase().includes(q) || 
+      const chapterMatch =
+        c.name.toLowerCase().includes(q) ||
+        c.meaning.toLowerCase().includes(q) ||
         c.sanskritName.includes(q);
-        
+
       if (chapterMatch) {
-         results.push({ type: 'chapter', data: c });
+        results.push({ type: 'chapter', data: c });
       }
-      
+
       c.verses.forEach(v => {
         if (v.text.toLowerCase().includes(q)) {
-           results.push({ type: 'verseMatch', data: v, chapter: c });
+          results.push({ type: 'verseMatch', data: v, chapter: c });
         }
       });
     });
-    
+
     return results;
   }, [searchQuery]);
 
   const renderChapterCard = (chapter: Chapter) => (
-    <TouchableOpacity 
-      style={styles.card} 
+    <TouchableOpacity
+      style={styles.card}
       activeOpacity={0.8}
       onPress={() => setSelectedChapter(chapter)}
     >
@@ -64,16 +62,16 @@ const ChaptersScreen = () => {
   const renderVerseMatch = (verse: Verse, chapter: Chapter) => {
     const isMemorized = memorizedVerses.includes(`${chapter.id}.${verse.verseNumber}`);
     return (
-      <TouchableOpacity 
-        style={styles.verseCard} 
-        activeOpacity={0.7} 
+      <TouchableOpacity
+        style={styles.verseCard}
+        activeOpacity={0.7}
         onPress={() => {
           setSelectedChapter(chapter);
           setSelectedVerse(verse);
         }}
       >
         <View style={styles.verseCardHeader}>
-          <Text style={styles.verseNumberLabel}>{chapter.name} - {t.versesCount.slice(0,-1)} {verse.verseNumber}</Text>
+          <Text style={styles.verseNumberLabel}>{chapter.name} - {t.versesCount.slice(0, -1)} {verse.verseNumber}</Text>
           {isMemorized && <Star size={16} color="#FFD700" fill="#FFD700" />}
         </View>
         <Text style={styles.verseText}>{verse.text}</Text>
@@ -93,13 +91,13 @@ const ChaptersScreen = () => {
   const renderVerseCard = ({ item }: { item: Verse }) => {
     const isMemorized = memorizedVerses.includes(`${selectedChapter?.id}.${item.verseNumber}`);
     return (
-      <TouchableOpacity 
-        style={styles.verseCard} 
+      <TouchableOpacity
+        style={styles.verseCard}
         activeOpacity={0.7}
         onPress={() => setSelectedVerse(item)}
       >
         <View style={styles.verseCardHeader}>
-          <Text style={styles.verseNumberLabel}>{t.versesCount.slice(0,-1)} {item.verseNumber}</Text>
+          <Text style={styles.verseNumberLabel}>{t.versesCount.slice(0, -1)} {item.verseNumber}</Text>
           {isMemorized && <Star size={16} color="#FFD700" fill="#FFD700" />}
         </View>
         <Text style={styles.verseText}>{item.text}</Text>
@@ -109,10 +107,10 @@ const ChaptersScreen = () => {
 
   if (selectedChapter && selectedVerse) {
     return (
-      <SlokaDetailScreen 
-        chapter={selectedChapter} 
-        verse={selectedVerse} 
-        onBack={() => setSelectedVerse(null)} 
+      <SlokaDetailScreen
+        chapter={selectedChapter}
+        verse={selectedVerse}
+        onBack={() => setSelectedVerse(null)}
       />
     );
   }
@@ -127,20 +125,20 @@ const ChaptersScreen = () => {
           <Text style={styles.headerTitle}>{translations[language].tabs.chapters.slice(0, -1)} {selectedChapter.chapterNumber}</Text>
           <View style={{ width: 34 }} />
         </View>
-        <FlatList 
-            data={selectedChapter.verses}
-            keyExtractor={(item) => item.id.toString()}
-            renderItem={renderVerseCard}
-            contentContainerStyle={styles.listContent}
-            showsVerticalScrollIndicator={false}
-            ListHeaderComponent={
-              <View style={styles.detailTitleContainer}>
-                <Text style={styles.detailSanskritName}>{selectedChapter.sanskritName}</Text>
-                <Text style={styles.detailChapterName}>{selectedChapter.name}</Text>
-                <Text style={styles.detailChapterMeaning}>{selectedChapter.meaning}</Text>
-              </View>
-            }
-          />
+        <FlatList
+          data={selectedChapter.verses}
+          keyExtractor={(item) => item.id.toString()}
+          renderItem={renderVerseCard}
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
+          ListHeaderComponent={
+            <View style={styles.detailTitleContainer}>
+              <Text style={styles.detailSanskritName}>{selectedChapter.sanskritName}</Text>
+              <Text style={styles.detailChapterName}>{selectedChapter.name}</Text>
+              <Text style={styles.detailChapterMeaning}>{selectedChapter.meaning}</Text>
+            </View>
+          }
+        />
       </SafeAreaView>
     );
   }
@@ -154,11 +152,11 @@ const ChaptersScreen = () => {
         <Text style={styles.headerTitle}>{h.gita}</Text>
         <View style={{ width: 34 }} />
       </View>
-      
+
       {/* Search Bar */}
       <View style={styles.searchContainer}>
         <Search color={isDarkMode ? '#A0988E' : '#888'} size={20} />
-        <TextInput 
+        <TextInput
           style={styles.searchInput}
           placeholder={t.searchPlaceholder}
           placeholderTextColor={isDarkMode ? '#A0988E' : '#888'}
